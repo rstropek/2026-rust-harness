@@ -1,19 +1,19 @@
 {
   "$schema": "https://aka.ms/codetour-schema",
-  "title": "1 – Die Beispiel-App: Typen statt Disziplin",
+  "title": "1. Die Beispiel-App: Typen statt Disziplin",
   "description": "Workspace mit vier Crates, Typdesign mit NonZeroI32, RFC 9457 Problem Details, Stub für die Fachlogik. Ca. 6 Minuten. Alle Befehle vom Repository-Hauptverzeichnis.",
   "steps": [
     {
       "file": "Cargo.toml",
       "line": 3,
       "title": "Ein Workspace, vier Crates",
-      "description": "`domain` (Fachlogik), `contracts` (DTOs), `api` (Axum) und `cli` (Client). Die Abhängigkeiten zwischen den Crates sind die Architektur – dazu mehr in Tour 3.\n\n**Kernaussage:** Bewusst minimal. Kein Template für echte Projekte, sondern ein Träger für die Konzepte."
+      "description": "`domain` (Fachlogik), `contracts` (DTOs), `api` (Axum) und `cli` (Client). Die Abhängigkeiten zwischen den Crates sind die Architektur, mehr dazu in Tour 3.\n\n**Kernaussage:** Bewusst minimal. Kein Template für echte Projekte, sondern ein Anschauungsbeispiel für die Konzepte."
     },
     {
       "file": "crates/domain/src/lib.rs",
       "line": 27,
       "title": "Division durch null ist nicht darstellbar",
-      "description": "Der Divisor ist `NonZeroI32`. Ein Agent kann hier gar keine 0 übergeben – der Compiler verhindert es.\n\nÜbrig bleibt nur ein Fehlerfall: `i32::MIN / -1` passt nicht in `i32`. `checked_div` liefert dafür `None`.\n\n**Detail fürs Publikum:** Die Standardbibliothek implementiert `Div<NonZero<u32>>` nur für vorzeichenlose Typen – genau wegen dieses Überlaufs."
+      "description": "Der Divisor ist `NonZeroI32`. Ein Agent kann hier gar keine 0 übergeben, der Compiler verhindert es.\n\nÜbrig bleibt nur ein Fehlerfall: `i32::MIN / -1` passt nicht in `i32`. `checked_div` liefert dafür `None`.\n\n**Detail fürs Publikum:** Die Standardbibliothek implementiert `Div<NonZero<u32>>` nur für vorzeichenlose Typen, genau wegen dieses Überlaufs."
     },
     {
       "file": "crates/contracts/src/lib.rs",
@@ -25,19 +25,19 @@
       "file": "crates/api/src/lib.rs",
       "line": 42,
       "title": "Parse, don't validate",
-      "description": "Auf dem Draht ist der Divisor ein `i32` – JSON kann eine 0 enthalten. An der Grenze wird er einmal in `NonZeroI32` umgewandelt. Ab hier garantiert der Typ die Regel.\n\nDie 0 wird zu `ApiError::DivisionByZero`, ein Überlauf aus der Fachlogik zu `ApiError::Overflow`."
+      "description": "Im HTTP-Request ist der Divisor ein `i32`, das JSON kann also eine 0 enthalten. An der Grenze wird er einmal in `NonZeroI32` umgewandelt. Ab hier garantiert der Typ die Regel.\n\nDie 0 wird zu `ApiError::DivisionByZero`, ein Überlauf aus der Fachlogik zu `ApiError::Overflow`."
     },
     {
       "file": "crates/api/src/lib.rs",
       "line": 97,
       "title": "Jeder Fehler wird zu application/problem+json",
-      "description": "`IntoResponse` für `ApiError` ist der einzige Weg, wie ein Fehler den Handler verlässt. Auch kaputtes JSON (`JsonRejection`) landet hier – mit Axums eigenem Statuscode (400, 415 oder 422), sonst würde Axum Klartext liefern.\n\nEhrlich bleiben: 404 und 405 erzeugt der Router selbst, ohne Problem Details."
+      "description": "`IntoResponse` für `ApiError` ist der einzige Weg, wie ein Fehler den Handler verlässt. Auch kaputtes JSON (`JsonRejection`) landet hier, mit Axums eigenem Statuscode (400, 415 oder 422). Sonst würde Axum Klartext liefern.\n\nEhrlich bleiben: 404 und 405 erzeugt der Router selbst, ohne Problem Details."
     },
     {
       "file": "crates/api/src/lib.rs",
       "line": 117,
       "title": "Unit-Tests mit Stub statt echter Fachlogik",
-      "description": "Der Handler kennt die Fachlogik nur über den Trait `Calculator`. Der Stub liefert ein festes Ergebnis.\n\nDer Test darunter zeigt: Selbst wenn der Stub `Ok` liefert, antwortet die API bei Divisor 0 mit 400 – die Validierung passiert vor der Fachlogik.\n\nFür größere Projekte: `mockall` (Pointer auf der Folie)."
+      "description": "Der Handler kennt die Fachlogik nur über den Trait `Calculator`. Der Stub liefert ein festes Ergebnis.\n\nDer Test darunter zeigt: Selbst wenn der Stub `Ok` liefert, antwortet die API bei Divisor 0 mit 400. Die Validierung passiert vor der Fachlogik.\n\nFür größere Projekte: `mockall` (Pointer auf der Folie)."
     },
     {
       "file": "crates/cli/src/main.rs",

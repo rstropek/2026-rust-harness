@@ -1,35 +1,35 @@
 {
   "$schema": "https://aka.ms/codetour-schema",
-  "title": "2 – Clippy: Regeln als Code statt als Prosa",
+  "title": "2. Clippy: Regeln als Code statt als Prosa",
   "description": "Workspace-Lints, clippy.toml mit reason, Ausnahmen nur mit Begründung. Ca. 7 Minuten.",
   "steps": [
     {
       "file": "Cargo.toml",
       "line": 25,
       "title": "Lints für den ganzen Workspace",
-      "description": "Drei Restriction-Lints, die Clippy standardmäßig nicht aktiviert:\n\n- `unwrap_used` – keine versteckten Panics\n- `arithmetic_side_effects` – Überlauf muss explizit behandelt werden\n- `allow_attributes_without_reason` – jede Ausnahme braucht eine Begründung\n\nAlle Lints: https://rust-lang.github.io/rust-clippy/master/\n\n**Kernaussage:** Eine Coding-Guideline, die sich per Code prüfen lässt, aber in AGENTS.md steht, ist ein Bug."
+      "description": "Drei Restriction-Lints, die Clippy standardmäßig nicht aktiviert:\n\n- `unwrap_used`: keine versteckten Panics\n- `arithmetic_side_effects`: Überlauf muss explizit behandelt werden\n- `allow_attributes_without_reason`: jede Ausnahme braucht eine Begründung\n\nAlle Lints: https://rust-lang.github.io/rust-clippy/master/\n\n**Kernaussage:** Eine Coding-Guideline, die sich per Code prüfen lässt, aber in AGENTS.md steht, ist ein Bug."
     },
     {
       "file": "crates/domain/Cargo.toml",
       "line": 13,
       "title": "Jedes Crate macht mit",
-      "description": "`[lints] workspace = true` – ohne diese zwei Zeilen gelten die Workspace-Lints für das Crate nicht. Ein typischer Stolperstein, wenn ein Agent ein neues Crate anlegt."
+      "description": "`[lints] workspace = true`: Ohne diese zwei Zeilen gelten die Workspace-Lints für das Crate nicht. Ein typischer Stolperstein, wenn ein Agent ein neues Crate anlegt."
     },
     {
       "file": "clippy.toml",
       "line": 3,
       "title": "Eigene Regel ohne eigenen Lint: disallowed-methods",
-      "description": "Der `reason` und die `replacement` landen wörtlich in der Fehlermeldung.\n\n**Kernaussage:** Die Lint-Meldung ist ein Prompt. Der Agent liest sie und korrigiert sich selbst.\n\nAlle Optionen: https://doc.rust-lang.org/clippy/lint_configuration.html\n\nEchte eigene Lints (z. B. \"jeder Handler liefert ProblemDetails\"): Dylint – nur als Pointer."
+      "description": "Der `reason` und die `replacement` landen wörtlich in der Fehlermeldung.\n\n**Kernaussage:** Die Lint-Meldung ist ein Prompt. Der Agent liest sie und korrigiert sich selbst.\n\nAlle Optionen: https://doc.rust-lang.org/clippy/lint_configuration.html\n\nEchte eigene Lints (z. B. \"jeder Handler liefert ProblemDetails\"): Dylint, nur als Pointer."
     },
     {
       "file": "crates/domain/src/lib.rs",
       "line": 29,
       "title": "Demo: Der naive Weg",
-      "description": "Live ändern: die drei Zeilen durch `Ok(dividend / divisor.get())` ersetzen.\n\nDann: `just lint` → `arithmetic_side_effects` schlägt an.\n\nZweiter Versuch: `#[allow(clippy::arithmetic_side_effects)]` über die Funktion → `allow_attributes_without_reason` schlägt an. Ausnahmen gehen nur mit `reason = \"...\"` – und sind damit im Diff sichtbar.\n\nDanach: `git restore crates/domain/src/lib.rs`"
+      "description": "Live ändern: die drei Zeilen durch `Ok(dividend / divisor.get())` ersetzen.\n\nDann: `just lint` → `arithmetic_side_effects` schlägt an.\n\nZweiter Versuch: `#[allow(clippy::arithmetic_side_effects)]` über die Funktion → `allow_attributes_without_reason` schlägt an. Ausnahmen gehen nur mit `reason = \"...\"` und sind damit im Diff sichtbar.\n\nDanach: `git restore crates/domain/src/lib.rs`"
     },
     {
       "title": "Demo: disallowed-methods",
-      "description": "In `crates/cli/src/main.rs` nach `Args::parse()` einfügen: `std::thread::sleep(std::time::Duration::from_millis(100));`\n\n`just lint` → Meldung mit `blocks the Tokio runtime thread: tokio::time::sleep`.\n\nDanach: `git restore crates/cli/src/main.rs`\n\n**Achtung, Pointe:** Die Meldung endet mit `help: to override -D warnings add #[allow(clippy::disallowed_methods)]` – das Werkzeug selbst schlägt dem Agenten den Notausgang vor. Genau den sichert `allow_attributes_without_reason` ab."
+      "description": "In `crates/cli/src/main.rs` nach `Args::parse()` einfügen: `std::thread::sleep(std::time::Duration::from_millis(100));`\n\n`just lint` → Meldung mit `blocks the Tokio runtime thread: tokio::time::sleep`.\n\nDanach: `git restore crates/cli/src/main.rs`\n\n**Achtung, Pointe:** Die Meldung endet mit `help: to override -D warnings add #[allow(clippy::disallowed_methods)]`. Das Werkzeug selbst schlägt dem Agenten den Notausgang vor. Genau den sichert `allow_attributes_without_reason` ab."
     }
   ]
 }

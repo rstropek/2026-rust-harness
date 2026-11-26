@@ -1,13 +1,13 @@
 {
   "$schema": "https://aka.ms/codetour-schema",
-  "title": "5 – Ein Befehl für alles, und der Agent kommt nicht dran vorbei",
+  "title": "5. Ein Befehl für alles, und der Agent kommt nicht dran vorbei",
   "description": "just als QA-Einstieg, Stop-Hook als Gate am Ende jeder Agenten-Runde. Ca. 7 Minuten inklusive Live-Demo.",
   "steps": [
     {
       "file": "justfile",
       "line": 7,
       "title": "just check: der schnelle Lauf",
-      "description": "Formatierung, Clippy, Architektur, Unit- und Property-Tests. Schnell genug für jede Agenten-Runde.\n\n`--quiet` bei Clippy und Tests: Der Agent liest jede Zeile Ausgabe. Weniger Rauschen = weniger Kontext.\n\nDie Rezepte laufen der Reihe nach und stoppen beim ersten Fehler – unformatierter Code würde sich zuerst über `fmt` melden. Deshalb formatiert der Stop-Hook vorher selbst.\n\nHandbuch: https://just.systems/man/en/"
+      "description": "Formatierung, Clippy, Architektur, Unit- und Property-Tests. Schnell genug für jede Agenten-Runde.\n\n`--quiet` bei Clippy und Tests: Der Agent liest jede Zeile Ausgabe. Weniger Rauschen = weniger Kontext.\n\nDie Rezepte laufen der Reihe nach und stoppen beim ersten Fehler. Unformatierter Code würde sich zuerst über `fmt` melden. Deshalb formatiert der Stop-Hook vorher selbst.\n\nHandbuch: https://just.systems/man/en/"
     },
     {
       "file": "justfile",
@@ -31,11 +31,11 @@
       "file": ".claude/hooks/qa-gate.sh",
       "line": 7,
       "title": "Exit-Code 2 = weiterarbeiten",
-      "description": "Zuerst `cargo fmt --all`: Was ein Werkzeug deterministisch reparieren kann, repariert das Werkzeug – dafür braucht es keine Agenten-Runde. CI prüft weiterhin mit `--check`.\n\nBei jedem Rundenende `just check` – auch wenn der Agent zwischendurch committet hat. Bei Rot: stderr geht als Begründung an den Agenten zurück, er muss weitermachen.\n\nEndlosschleifen: Claude Code bricht nach acht Blocks in Folge **ohne Tool-Aufruf** ab – ein Agent, der fleißig repariert, wird also nicht gestoppt. Für Fälle, die er nicht beheben kann (z. B. fehlendes `cargo-deny`), gibt es `stop_hook_active` im Input."
+      "description": "Zuerst `cargo fmt --all`: Was ein Werkzeug deterministisch reparieren kann, repariert das Werkzeug, dafür braucht es keine Agenten-Runde. CI prüft weiterhin mit `--check`.\n\nBei jedem Rundenende `just check`, auch wenn der Agent zwischendurch committet hat. Bei Rot: stderr geht als Begründung an den Agenten zurück, er muss weitermachen.\n\nEndlosschleifen: Claude Code bricht nach acht Blocks in Folge **ohne Tool-Aufruf** ab. Ein Agent, der fleißig repariert, wird also nicht gestoppt. Für Fälle, die er nicht beheben kann (z. B. fehlendes `cargo-deny`), gibt es `stop_hook_active` im Input."
     },
     {
-      "title": "Live-Demo: Agent mit dünnem Prompt",
-      "description": "Vorher: neue Claude-Code-Session starten und Projekt-Hooks einmal freigeben (falls gefragt).\n\nIn Claude Code: `Füge einen Endpunkt /modulo hinzu, der den Rest der Division liefert, und ein passendes CLI-Kommando.`\n\nErwartung: Der Agent schreibt `a % b` oder vergisst den Überlauf (`i32::MIN % -1` paniert ebenfalls). Clippy, ggf. der Stop-Hook, zwingt ihn zur Korrektur. Ein braver Agent ruft `just check` schon selbst auf (steht in AGENTS.md) – dann sieht man den Hook nicht, aber das Ergebnis ist dasselbe.\n\n**Deterministischer Fallback ohne Agent:** Code von Hand kaputt machen (z. B. `std::thread::sleep` aus Tour 2), dann `CLAUDE_PROJECT_DIR=$PWD .claude/hooks/qa-gate.sh; echo $?` → Clippy-Meldung auf stderr, Exit-Code 2."
+      "title": "Live-Demo: Agent mit knappem Prompt",
+      "description": "Vorher: neue Claude-Code-Session starten und Projekt-Hooks einmal freigeben (falls gefragt).\n\nIn Claude Code: `Füge einen Endpunkt /modulo hinzu, der den Rest der Division liefert, und ein passendes CLI-Kommando.`\n\nErwartung: Der Agent schreibt `a % b` oder vergisst den Überlauf (`i32::MIN % -1` löst ebenfalls einen Panic aus). Clippy, ggf. der Stop-Hook, zwingt ihn zur Korrektur. Ein braver Agent ruft `just check` schon selbst auf (steht in AGENTS.md). Dann sieht man den Hook nicht, aber das Ergebnis ist dasselbe.\n\n**Deterministischer Fallback ohne Agent:** Code von Hand kaputt machen (z. B. `std::thread::sleep` aus Tour 2), dann `CLAUDE_PROJECT_DIR=$PWD .claude/hooks/qa-gate.sh; echo $?` → Clippy-Meldung auf stderr, Exit-Code 2."
     }
   ]
 }

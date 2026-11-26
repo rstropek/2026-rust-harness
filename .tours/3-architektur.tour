@@ -1,13 +1,13 @@
 {
   "$schema": "https://aka.ms/codetour-schema",
-  "title": "3 – Architekturregeln deterministisch prüfen",
+  "title": "3. Architekturregeln deterministisch prüfen",
   "description": "Der Crate-Graph ist die Architektur, cargo-deny sichert sie ab. Ca. 5 Minuten.",
   "steps": [
     {
       "file": "crates/domain/Cargo.toml",
       "line": 8,
       "title": "Fachlogik ohne Abhängigkeiten",
-      "description": "Keine Laufzeit-Abhängigkeiten. Will ein Agent in `domain` Axum-Typen verwenden, scheitert das am Compiler – das Crate kennt Axum nicht.\n\n**Kernaussage:** Crate-Grenzen sind die stärkste Architekturregel, und sie kostet nichts."
+      "description": "Keine Laufzeit-Abhängigkeiten. Will ein Agent in `domain` Axum-Typen verwenden, scheitert das am Compiler, denn das Crate kennt Axum nicht.\n\n**Kernaussage:** Crate-Grenzen sind die stärkste Architekturregel, und sie kosten nichts."
     },
     {
       "file": "crates/cli/Cargo.toml",
@@ -19,11 +19,11 @@
       "file": "deny.toml",
       "line": 6,
       "title": "Die Lücke: cargo add",
-      "description": "Der Compiler schützt nur, solange niemand die Abhängigkeit hinzufügt. Ein `cargo add axum` im falschen Crate ist schnell passiert.\n\n`wrappers = [\"api\"]`: Nur `api` darf direkt von Axum abhängen. Der `reason` erscheint wieder in der Meldung.\n\nWir prüfen nur `bans`. cargo-deny kann auch Lizenzen, Advisories und Quellen – siehe https://embarkstudios.github.io/cargo-deny/"
+      "description": "Der Compiler schützt nur, solange niemand die Abhängigkeit hinzufügt. Ein `cargo add axum` im falschen Crate ist schnell passiert.\n\n`wrappers = [\"api\"]`: Nur `api` darf direkt von Axum abhängen. Der `reason` erscheint wieder in der Meldung.\n\nWir prüfen nur `bans`. cargo-deny kann auch Lizenzen, Advisories und Quellen prüfen, siehe https://embarkstudios.github.io/cargo-deny/"
     },
     {
       "title": "Demo: Axum in die Fachlogik",
-      "description": "`cargo add -p domain axum` und dann `just arch`\n\nErwartung: `crate 'axum = 0.8.x' is explicitly banned` mit dem Abhängigkeitsbaum und dem `reason`.\n\nDanach: `git restore crates/domain/Cargo.toml Cargo.lock`\n\n**Weiterführend:** ArchUnit-artige Tests mit `cargo_metadata`, Sichtbarkeit (`pub(crate)`) als Architekturwerkzeug.\n\n**Ehrlich bleiben:** Nur \"wer darf Axum nutzen\" ist hier per cargo-deny abgesichert. \"cli hängt nicht von api ab\" bleibt Crate-Graph plus Review – für mehr: `cargo_metadata`-Test."
+      "description": "`cargo add -p domain axum` und dann `just arch`\n\nErwartung: `crate 'axum = 0.8.x' is explicitly banned` mit dem Abhängigkeitsbaum und dem `reason`.\n\nDanach: `git restore crates/domain/Cargo.toml Cargo.lock`\n\n**Weiterführend:** ArchUnit-artige Tests mit `cargo_metadata`, Sichtbarkeit (`pub(crate)`) als Architekturwerkzeug.\n\n**Ehrlich bleiben:** Nur \"wer darf Axum nutzen\" ist hier per cargo-deny abgesichert. \"cli hängt nicht von api ab\" bleibt Crate-Graph plus Review. Wer mehr will, schreibt einen `cargo_metadata`-Test."
     }
   ]
 }

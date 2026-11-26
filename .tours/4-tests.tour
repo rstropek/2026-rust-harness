@@ -1,6 +1,6 @@
 {
   "$schema": "https://aka.ms/codetour-schema",
-  "title": "4 – Tests: Unit, Property, End-to-End",
+  "title": "4. Tests: Unit, Property, End-to-End",
   "description": "Klassische Beispiele finden den Randfall nicht; Property-Tests mit Randwerten schon. Ca. 6 Minuten.",
   "steps": [
     {
@@ -13,7 +13,7 @@
       "file": "crates/domain/src/lib.rs",
       "line": 58,
       "title": "Randwerte gezielt beimischen",
-      "description": "**Wichtig:** Reines `any::<i32>()` findet `i32::MIN / -1` praktisch nie (beide Operanden zufällig: ca. 1 : 2^64 pro Fall; 300.000 Fälle ohne Treffer ausprobiert). Erst `prop_oneof!` mit `i32::MIN`, `-1` usw. macht den Fall wahrscheinlich.\n\nProptest ist kein Zauber – die Strategie entscheidet."
+      "description": "**Wichtig:** Reines `any::<i32>()` findet `i32::MIN / -1` praktisch nie (beide Operanden zufällig: ca. 1 : 2^64 pro Fall; 300.000 Fälle ohne Treffer ausprobiert). Erst `prop_oneof!` mit `i32::MIN`, `-1` usw. macht den Fall wahrscheinlich.\n\nProptest ist kein Zauber, die Strategie entscheidet."
     },
     {
       "file": "crates/domain/src/lib.rs",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Demo: Proptest findet den Überlauf",
-      "description": "Wieder `Ok(dividend / divisor.get())` einsetzen, dazu `#[expect(clippy::arithmetic_side_effects, reason = \"demo\")]`.\n\n**Brücke:** So billig lässt sich Sprosse 2 abschalten – genau deshalb gibt es Sprosse 4.\n\n`cargo test -p domain matches_wide` → `minimal failing input: dividend = -2147483648, divisor = -1`\n\n(Nur den Property-Test starten: Der Beispieltest `reports_overflow` würde auch rot – aber nur, weil wir den Fall schon kannten.)\n\nDanach: `git restore crates/domain/src/lib.rs && rm -rf crates/domain/proptest-regressions`"
+      "description": "Wieder `Ok(dividend / divisor.get())` einsetzen, dazu `#[expect(clippy::arithmetic_side_effects, reason = \"demo\")]`.\n\n**Brücke:** So billig lässt sich Sprosse 2 abschalten, genau deshalb gibt es Sprosse 4.\n\n`cargo test -p domain matches_wide` → `minimal failing input: dividend = -2147483648, divisor = -1`\n\n(Nur den Property-Test starten: Der Beispieltest `reports_overflow` würde auch rot werden, aber nur, weil wir den Fall schon kannten.)\n\nDanach: `git restore crates/domain/src/lib.rs && rm -rf crates/domain/proptest-regressions`"
     },
     {
       "file": "crates/cli/tests/e2e.rs",

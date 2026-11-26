@@ -1,7 +1,7 @@
 ---
 theme: default
 title: "Harness Engineering: Warum Rust die perfekte Sprache für agentische Entwicklung ist"
-info: betterCode() Rust 2026 – Rainer Stropek, software architects
+info: betterCode() Rust 2026 · Rainer Stropek, software architects
 author: Rainer Stropek
 colorSchema: light
 lineNumbers: false
@@ -9,6 +9,7 @@ transition: fade
 fonts:
   sans: Open Sans
   mono: JetBrains Mono
+  weights: "200,400,600,800"
 layout: cover
 ---
 
@@ -24,6 +25,18 @@ betterCode() Rust 2026 · 26. November 2026
 
 <!--
 Begrüßung. Ich bin Rainer, ich baue seit Jahren Software mit und für Teams – und seit einiger Zeit zusammen mit Coding-Agenten.
+-->
+
+---
+layout: statement
+class: motto
+---
+
+# Deterministic Tools Rulez
+
+<!--
+Der Leitsatz für die nächsten 45 Minuten. Grammatikalisch daneben, dafür merkt man ihn sich.
+Alles, was folgt – Typen, Lints, Architekturregeln, Tests, Hooks, CI – ist eine Variation davon.
 -->
 
 ---
@@ -66,7 +79,7 @@ Den Agenten mit **Werkzeugen**, **Feedback-Schleifen** und **Leitplanken** in de
 <v-clicks>
 
 - Schnelles Feedback
-- Präzise Fehlermeldungen, die sagen, **was** und **wie**
+- Präzise Fehler: **was** und **wie**
 - Einen Befehl, der „fertig“ definiert
 - Regeln, die er nicht umgehen kann
 
@@ -95,7 +108,7 @@ Den Agenten mit **Werkzeugen**, **Feedback-Schleifen** und **Leitplanken** in de
 
 <div class="ladder mt-4">
   <div class="rung" v-click><span class="n">1</span><b>Typen</b>Der Fehler lässt sich gar nicht schreiben</div>
-  <div class="rung" v-click><span class="n">2</span><b>Clippy</b>Der Fehler wird sofort gemeldet – mit Begründung</div>
+  <div class="rung" v-click><span class="n">2</span><b>Clippy</b>Der Fehler wird sofort gemeldet und begründet.</div>
   <div class="rung" v-click><span class="n">3</span><b>Architektur</b>Crate-Grenzen und cargo-deny</div>
   <div class="rung" v-click><span class="n">4</span><b>Tests</b>Unit, Property, End-to-End</div>
   <div class="rung" v-click><span class="n">5</span><b>just check</b>Ein Befehl für alles</div>
@@ -103,7 +116,7 @@ Den Agenten mit **Werkzeugen**, **Feedback-Schleifen** und **Leitplanken** in de
   <div class="rung" v-click><span class="n">7</span><b>CI + Review</b>Beweis für Menschen, Menschen für die Regeln</div>
 </div>
 
-<div class="note mt-4" v-click>Bewusst minimal: pro Konzept <b>eine</b> Einstellung und ein Link. Kein Template – Pointer.</div>
+<div class="note mt-4" v-click>Bewusst minimal: pro Konzept <b>eine</b> Einstellung und ein Link. Kein Template, sondern Pointer.</div>
 
 ---
 
@@ -114,7 +127,7 @@ Den Agenten mit **Werkzeugen**, **Feedback-Schleifen** und **Leitplanken** in de
 
 ```mermaid {scale: 0.85}
 flowchart LR
-  cli["cli<br/>(clap, reqwest)"] -- HTTP --> api["api<br/>(Axum)"]
+  cli["cli<br/>(clap, reqwest)"] -. HTTP .-> api["api<br/>(Axum)"]
   cli --> contracts["contracts<br/>(DTOs, serde)"]
   api --> contracts
   api --> domain["domain<br/>(keine Abhängigkeiten)"]
@@ -124,12 +137,12 @@ flowchart LR
 <div class="text-sm">
 
 - `domain`: ganzzahlige Division
-- `api`: `POST /divide`, Fehler nach **RFC 9457**
+- `api`: `POST /divide`, **RFC 9457**-Fehler
 - `cli`: `divide 10 3`
 - `contracts`: gemeinsamer JSON-Vertrag
 
 <div class="note mt-4">
-Die Pfeile sind Cargo-Abhängigkeiten.<br>
+Durchgezogene Pfeile sind Cargo-Abhängigkeiten, HTTP ist nur Laufzeit.<br>
 Der Crate-Graph <b>ist</b> die Architektur.
 </div>
 
@@ -140,7 +153,7 @@ Der Crate-Graph <b>ist</b> die Architektur.
 
 # Typen: Division durch null ist nicht darstellbar
 
-```rust {*|1|2-4|all}
+```rust {*|1|2-4|1}{at:1}
 pub fn divide(dividend: i32, divisor: NonZeroI32) -> Result<i32, DivideError> {
     dividend
         .checked_div(divisor.get())
@@ -150,16 +163,15 @@ pub fn divide(dividend: i32, divisor: NonZeroI32) -> Result<i32, DivideError> {
 
 <v-clicks>
 
-- `NonZeroI32`: eine 0 kann **gar nicht übergeben** werden – der Compiler verhindert es
+- `NonZeroI32`: eine 0 kann **gar nicht übergeben** werden, der Compiler verhindert es
 - Bleibt ein Fehlerfall: `i32::MIN / -1` passt nicht in `i32` → `checked_div` liefert `None`
-- Bonus: `Div<NonZero<u32>>` gibt es in std nur für **vorzeichenlose** Typen – genau wegen dieses Überlaufs
+- Bonus: `Div<NonZero<u32>>` gibt es in std nur für **vorzeichenlose** Typen, genau wegen dieses Überlaufs
 
 </v-clicks>
 
 <div class="links mt-6">
 
 [std::num::NonZero](https://doc.rust-lang.org/std/num/struct.NonZero.html)
-[Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)
 
 </div>
 
@@ -174,12 +186,13 @@ Agentenfehler werden zu Compilerfehlern statt zu Laufzeitfehlern – das ist die
 <div class="grid grid-cols-[11fr_9fr] gap-4">
 <div>
 
-```rust {*|5|6-8|9-10|all}
+```rust {*|3,5-6|7-9|10-11|all}
 async fn divide(
     State(calculator): State<Arc<dyn Calculator>>,
     payload: Result<Json<DivideRequest>, JsonRejection>,
 ) -> Result<Json<DivideResponse>, ApiError> {
-    let Json(request) = payload.map_err(/* … */)?;
+    let Json(request) =
+        payload.map_err(ApiError::InvalidRequest)?;
     // Ab hier garantiert der Typ „nicht null“
     let divisor = NonZeroI32::new(request.divisor)
         .ok_or(ApiError::DivisionByZero)?;
@@ -190,7 +203,7 @@ async fn divide(
 ```
 
 </div>
-<div class="wrap">
+<div class="wrap" v-click="2">
 
 ```http
 HTTP/1.1 400 Bad Request
@@ -204,17 +217,22 @@ content-type: application/problem+json
 }
 ```
 
-<div class="note mt-2">Jeder Fehler des Handlers – auch kaputtes JSON, mit Axums Statuscode – verlässt die API als <code>application/problem+json</code>.</div>
+<div class="note mt-2" v-click="4">Jeder Handler-Fehler, auch kaputtes JSON, wird zu <code>application/problem+json</code>.</div>
 
 </div>
 </div>
 
 <div class="links mt-4">
 
+[Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)
 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)
 [Axum: Fehlerbehandlung](https://docs.rs/axum/latest/axum/error_handling/index.html)
 
 </div>
+
+<!--
+Bei kaputtem JSON behalten wir Axums Statuscode (400, 415 oder 422), nur das Format wird Problem Details.
+-->
 
 ---
 layout: section
@@ -223,7 +241,7 @@ class: demo
 
 # Code
 
-## Tour 1 – Die Beispiel-App
+## Tour 1: Die Beispiel-App
 
 `cargo run -p api` · `cargo run -q -p cli -- 10 0`
 
@@ -251,14 +269,14 @@ allow_attributes_without_reason = "deny" # every exception needs a justification
 ```
 
 ```toml
-# crates/*/Cargo.toml – jedes Crate muss mitmachen
+# crates/*/Cargo.toml: jedes Crate muss mitmachen
 [lints]
 workspace = true
 ```
 
 <v-clicks>
 
-- Clippy hat über 800 Lints; die **Restriction**-Gruppe ist standardmäßig aus – man wählt gezielt
+- Clippy hat über 800 Lints; die **Restriction**-Gruppe ist standardmäßig aus, man wählt gezielt
 - In `Cargo.toml`, also versioniert, für Mensch, Agent und CI gleich
 - `-D warnings` in `just lint`: eine Warnung ist ein Fehler
 
@@ -271,6 +289,26 @@ workspace = true
 
 </div>
 
+<!--
+Kernbotschaft: Die Guidelines stehen nicht in AGENTS.md, sondern in `Cargo.toml`, und der Compiler setzt sie durch.
+
+[click] Zentral im Workspace-Manifest. Kein `#![deny]` in jeder `lib.rs`, keine Flags nur im CI-Skript.
+
+[click] `unwrap` ist der Lieblings-Shortcut von Agenten: kompiliert schnell, stürzt zur Laufzeit ab. Jetzt: behandeln oder mit `?` weiterreichen. `expect("…")` bleibt erlaubt, dort steht, warum der Fall nicht eintritt.
+
+[click] Brücke zu Slide 8: Agent schreibt `a / b`. Debug-Build: Panic beim Überlauf. Release: still falsches Ergebnis. Erzwingt `checked_*`, `wrapping_*` oder `saturating_*`, also eine bewusste Entscheidung.
+
+[click] Der wichtigste der drei: schließt den Notausgang. Jede Ausnahme braucht `reason`. Vorschau auf die nächsten Slides und auf CODEOWNERS.
+
+[click] Stolperfalle: Ohne `[lints] workspace = true` gilt für ein Crate keine Regel. Neues Crate vom Agenten, zwei Zeilen vergessen, alles aus. Deshalb stehen später alle `Cargo.toml` in CODEOWNERS.
+
+[click] Restriction nicht komplett einschalten, manche Lints widersprechen sich. Gezielt auswählen.
+
+[click] Mensch, Agent und CI prüfen gegen dieselben Regeln: Deterministic Tools Rulez.
+
+[click] Agenten behandeln Warnungen als Rauschen, der Stop-Hook sieht nur den Exit-Code. Eine Warnung muss den Build brechen, sonst wirkt sie nicht.
+-->
+
 ---
 
 # Die Lint-Meldung ist ein Prompt
@@ -282,7 +320,7 @@ disallowed-methods = [
 ]
 ```
 
-```text {4}
+```text {*|5|6}{at:2}
 error: use of a disallowed method `std::thread::sleep`
   --> crates/cli/src/main.rs:22:5
    |
@@ -293,8 +331,8 @@ error: use of a disallowed method `std::thread::sleep`
 
 <v-clicks>
 
-- Eigene Team-Regel **ohne** eigenen Lint: `disallowed-methods`, `-types`, `-macros`
-- `reason` und `replacement` landen wörtlich beim Agenten – er korrigiert sich selbst
+- Team-Regeln per **Konfiguration** statt eigenem Lint: `disallowed-methods`, `disallowed-types`, `disallowed-macros`
+- `reason` und `replacement` landen wörtlich beim Agenten, der sich damit selbst korrigiert
 - Letzte Zeile: das Werkzeug bietet auch den **Notausgang** an → nächste Folie
 
 </v-clicks>
@@ -318,14 +356,18 @@ error: use of a disallowed method `std::thread::sleep`
 pub fn divide(/* … */) { /* … */ }
 ```
 
+<v-click>
+
 ```text
 error: `allow` attribute without specifying a reason
    = help: try adding a reason at the end
            with `, reason = ".."`
 ```
 
+</v-click>
+
 </div>
-<div>
+<div v-click>
 
 ```rust
 // ✅ sichtbar im Diff, begründet,
@@ -342,7 +384,7 @@ error: `allow` attribute without specifying a reason
 <v-click>
 
 <div class="note mt-6">
-Agenten „lösen“ Lint-Fehler gerne mit <code>#[allow]</code>. Mit <code>allow_attributes_without_reason</code> wird jede Ausnahme begründet – und im Review sichtbar.
+Agenten „lösen“ Lint-Fehler gerne mit <code>#[allow]</code>. Mit <code>allow_attributes_without_reason</code> wird jede Ausnahme begründet und im Review sichtbar.
 </div>
 
 </v-click>
@@ -379,7 +421,7 @@ class: demo
 
 # Code
 
-## Tour 2 – Clippy
+## Tour 2: Clippy
 
 `Ok(dividend / divisor.get())` · `just lint`
 
@@ -409,7 +451,7 @@ layout: section
 [dependencies]
 ```
 
-```text {*|5-7}
+```text {*|5-7}{at:4}
 error[E0432]: unresolved import `axum`
  --> crates/domain/src/lib.rs:3:5
   |
@@ -425,13 +467,13 @@ error[E0432]: unresolved import `axum`
 <v-clicks>
 
 - Was nicht in `[dependencies]` steht, kann das Crate **nicht verwenden**
-- Der Compiler setzt die Schichtung durch – ohne Zusatzwerkzeug
-- `pub(crate)` grenzt **innerhalb** eines Crates ab
+- Der Compiler setzt die Schichtung durch, ganz ohne Zusatzwerkzeug
+- Eine Ebene feiner: Sichtbarkeit (`pub(crate)`) hält Interna aus der öffentlichen API
 
 </v-clicks>
 
 <div class="note mt-6" v-click>
-Die Lücke: Der Compiler <b>schlägt selbst</b> <code>cargo add axum</code> vor – und ist danach zufrieden.
+Die Lücke: Der Compiler <b>schlägt selbst</b> <code>cargo add axum</code> vor und ist danach zufrieden.
 </div>
 
 </div>
@@ -459,7 +501,7 @@ error[banned]: crate 'axum = 0.8.9' is explicitly banned
 <v-clicks>
 
 - `wrappers`: nur `api` darf **direkt** von Axum abhängen
-- Wir nutzen nur `bans` – cargo-deny prüft auch Lizenzen, Advisories, Quellen
+- Wir nutzen nur `bans`, cargo-deny prüft auch Lizenzen, Advisories und Quellen
 - Gerade bei Agenten wertvoll: sie fügen gerne Crates hinzu
 
 </v-clicks>
@@ -479,7 +521,7 @@ class: demo
 
 # Code
 
-## Tour 3 – Architektur
+## Tour 3: Architektur
 
 `cargo add -p domain axum` · `just arch`
 
@@ -497,17 +539,21 @@ layout: section
 
 ---
 
-# Was getestet wird – und wie
+# Was getestet wird und wie
+
+<v-clicks>
 
 | Ebene | Was | Wie |
 |---|---|---|
 | `domain` | Fachlogik | Unit-Tests + **Property-Test** |
 | `api` | DTOs, Statuscodes, Problem Details | Unit-Tests mit **Stub** für die Fachlogik, `tower::ServiceExt::oneshot` |
-| `cli` | Parameter-Parsing | `Args::try_parse_from` – ohne Netzwerk |
+| `cli` | Parameter-Parsing | `Args::try_parse_from`, ohne Netzwerk |
 | End-to-End | CLI-Binary gegen API-Prozess | `#[ignore]` + `just e2e` |
 
+</v-clicks>
+
 <div class="note mt-6" v-click>
-Agenten schreiben gerne Tests, die grün sind, aber wenig prüfen. Tests sind Leitplanken – also gehören sie mit ins Review (CODEOWNERS).
+Agenten schreiben gerne Tests, die grün sind, aber wenig prüfen. Tests sind Leitplanken, also gehören sie mit ins Review (CODEOWNERS).
 </div>
 
 <div class="links mt-4">
@@ -521,7 +567,7 @@ Agenten schreiben gerne Tests, die grün sind, aber wenig prüfen. Tests sind Le
 
 # Property-Tests: die Strategie entscheidet
 
-```rust {*|1-3|5-7|9-14|all}
+```rust {*|*|1-7|12-13}{at:1}
 fn dividends() -> impl Strategy<Value = i32> {
     prop_oneof![Just(i32::MIN), Just(i32::MAX), Just(0), any::<i32>()]
 }
@@ -553,6 +599,16 @@ proptest! {
 
 </div>
 
+<!--
+Strategie = wie proptest Eingaben erzeugt. `any::<i32>()` gleichverteilt, `Just(x)` immer x, `prop_oneof!` wählt pro Fall eine Variante (gleich gewichtet). `proptest!` macht daraus einen normalen `#[test]`, der 256-mal läuft.
+
+[click] Nur `any::<i32>()`: `i32::MIN` (1 : 2³²) und `-1` (1 : 2³²) gleichzeitig, also ca. 1 : 2⁶⁴ pro Fall. 300.000 Fälle ausprobiert, kein Treffer.
+
+[click] Mit Randwerten: `i32::MIN` in ca. 1/4 der Fälle, `-1` in ca. 1/3, zusammen ca. 1 : 12. Bei 256 Fällen praktisch immer gefunden. Bei Rot verkleinert proptest auf das minimale Gegenbeispiel und speichert es in `proptest-regressions/`. Präziser Fehlerbericht für den Agenten.
+
+[click] Orakel: dieselbe Rechnung in `i64`, wo sie nicht überlaufen kann. Passt das Ergebnis in `i32`, ist es der Erwartungswert, sonst `None`. `divide(…).ok()` macht aus `Err` ebenfalls `None`. Eine Zeile prüft also beides: richtiges Ergebnis und Fehler genau dann, wenn es nicht passt.
+-->
+
 ---
 layout: section
 class: demo
@@ -560,7 +616,7 @@ class: demo
 
 # Code
 
-## Tour 4 – Tests
+## Tour 4: Tests
 
 `cargo test -p domain matches_wide` · `just e2e`
 
@@ -580,7 +636,7 @@ layout: section
 
 # just: QA in einem Befehl
 
-```just {*|2|5|7-9|all}
+```just {*|2|5|7-9}{at:1}
 # Fast QA: what the agent must keep green (Stop hook)
 check: fmt lint arch test
 
@@ -596,13 +652,13 @@ lint:
 
 - **Ein** Befehl für Mensch, Agent und CI: `just check`
 - Schnell genug für jede Agenten-Runde; E2E nur in `just ci`
-- `--quiet` bei Clippy und Tests: der Agent liest jede Zeile – weniger Rauschen, weniger Kontext
+- `--quiet` bei Clippy und Tests: der Agent liest jede Zeile, weniger Rauschen spart Kontext
 
 </v-clicks>
 
 <div class="links mt-4">
 
-[just – Handbuch](https://just.systems/man/en/)
+[Handbuch zu just](https://just.systems/man/en/)
 
 </div>
 
@@ -624,7 +680,7 @@ lint:
 </div>
 <div>
 
-```bash {*|2|4-8|all}
+```bash {*|2|4-8|all}{at:2}
 cd "$CLAUDE_PROJECT_DIR"
 cargo fmt --all # tools fix what tools can fix
 
@@ -641,8 +697,8 @@ fi
 <v-clicks>
 
 - Läuft jedes Mal, wenn der Agent seine Runde beenden will
-- Formatieren erledigt das Werkzeug – kein Agenten-Durchlauf dafür; CI prüft mit `--check`
-- Exit-Code `2`: der Agent **muss weiterarbeiten** und bekommt die Fehlermeldungen
+- Formatieren erledigt das Werkzeug, nicht der Agent; CI prüft mit `--check`
+- Exit-Code `2`: das Beenden wird **blockiert**, der Agent bekommt die Fehlermeldungen
 - Endlosschleifen: Abbruch erst nach acht Blocks **ohne Tool-Aufruf**; für Unlösbares gibt es `stop_hook_active`
 
 </v-clicks>
@@ -658,7 +714,7 @@ fi
 # <span>AGENTS</span>.md: vorher und nachher
 
 <div class="grid grid-cols-2 gap-6">
-<div>
+<div v-click>
 
 ### Vorher
 
@@ -673,7 +729,7 @@ fi
 ```
 
 </div>
-<div>
+<div v-click>
 
 ### Nachher
 
@@ -700,14 +756,14 @@ class: demo
 
 # Code + Live-Demo
 
-## Tour 5 – just und Stop-Hook
+## Tour 5: just und Stop-Hook
 
 „Füge einen Endpunkt `/modulo` hinzu …“
 
 <!--
 Tour 5. Kernaussagen: Ein Befehl für Mensch, Agent und CI. Intention in Prosa, Regeln in Code. Der Stop-Hook formatiert selbst und blockiert mit Exit-Code 2, bis just check grün ist. Fallback ohne Agent: Code kaputt machen, CLAUDE_PROJECT_DIR=$PWD .claude/hooks/qa-gate.sh; echo $?
 
-Live: Claude Code mit dünnem Prompt. Erwartung: a % b oder fehlende Überlaufbehandlung (i32::MIN % -1 paniert ebenfalls). Stop-Hook blockiert, Agent korrigiert sich. Fallback-Aufzeichnung bereithalten.
+Live: Claude Code mit knappem Prompt. Erwartung: a % b oder fehlende Überlaufbehandlung (i32::MIN % -1 löst ebenfalls einen Panic aus). Stop-Hook blockiert, Agent korrigiert sich. Fallback-Aufzeichnung bereithalten.
 -->
 
 ---
@@ -747,7 +803,7 @@ steps:
 
 <v-clicks>
 
-- **Gepinnte Toolchain**: neue Clippy-Versionen bringen neue Lints – ohne Pin ist „deterministisch“ gelogen
+- **Gepinnte Toolchain**: neue Clippy-Versionen bringen neue Lints, ohne Pin ist „deterministisch“ gelogen
 - rustup liest die Datei automatisch, auch auf dem Runner
 - Kein eigenes CI-Skript: `just ci`
 - Als **Required Status Check**: der Nachweis, dass QA lief, bevor etwas ausgeliefert wird
@@ -791,9 +847,9 @@ Cargo.toml            @rstropek
 
 <v-clicks>
 
-- Der Agent darf Code ändern – aber nicht **unbemerkt die Leitplanken**
+- Der Agent darf Code ändern, aber nicht **unbemerkt die Leitplanken**
 - Die Checkliste für Pflicht-Reviews **ist** diese Datei
-- Durchgesetzt per Ruleset: „Require review from Code Owners“ – Agent braucht eigene Identität
+- Ruleset „Require review from Code Owners“, Agent mit eigener Identität
 - Im Code: `allow_attributes_without_reason` macht Ausnahmen sichtbar
 - Lokal optional: `permissions.deny` in `.claude/settings.json`
 
@@ -817,7 +873,7 @@ class: demo
 
 # Code
 
-## Tour 6 – CI und Review
+## Tour 6: CI und Review
 
 <!--
 Tour 6. Kernaussagen: Deterministisch heißt gleiche Toolchain-Version. CI ruft dasselbe Rezept (just ci) auf – Nachweis vor dem Ausliefern. CODEOWNERS ist die Checkliste für Pflicht-Reviews; alle Cargo.toml und Integrationstests sind abgedeckt. Voraussetzung: Agent pusht unter eigener Identität.
