@@ -1,0 +1,25 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "6 – CI als Beweis, Menschen für die Regeln",
+  "description": "Gepinnte Toolchain, GitHub Action mit just ci, CODEOWNERS für Änderungen am Harness. Ca. 5 Minuten.",
+  "steps": [
+    {
+      "file": "rust-toolchain.toml",
+      "line": 4,
+      "title": "Deterministisch heißt: gleiche Version",
+      "description": "Ein neues Clippy-Release bringt neue Lints. Ohne gepinnte Toolchain ist lokal grün und CI rot – oder umgekehrt.\n\nrustup liest die Datei automatisch, auch auf dem CI-Runner."
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "line": 17,
+      "title": "CI ruft dasselbe Rezept auf",
+      "description": "Kein eigenes CI-Skript, sondern `just ci`. Was lokal und beim Agenten läuft, läuft auch hier – plus E2E.\n\nAls Required Status Check im Branch-Ruleset: Der Beweis, dass QA lief, bevor etwas ausgeliefert wird."
+    },
+    {
+      "file": ".github/CODEOWNERS",
+      "line": 4,
+      "title": "Wer ändert die Regeln?",
+      "description": "Der Agent darf Code ändern, aber nicht unbemerkt die Leitplanken. Jede Änderung an Lints, Architekturregeln, Toolchain, Abhängigkeiten (alle `Cargo.toml`, auch in den Crates – sonst könnte ein Agent `[lints] workspace = true` einfach löschen) oder Hooks braucht ein menschliches Review. Ebenso Integrationstests (`/crates/*/tests/`) – Tests sind Leitplanken. Grenze: Inline-Tests in `#[cfg(test)]`-Modulen lassen sich per Pfad nicht abtrennen.\n\nDie Checkliste für Pflicht-Reviews ist diese Datei – maschinell durchgesetzt über ein Ruleset mit \"Require review from Code Owners\".\n\n**Voraussetzung:** Der Agent pusht unter eigener Identität (Bot/App) oder es gibt einen zweiten Owner – GitHub lässt niemanden seinen eigenen PR freigeben.\n\nIm Code selbst: `allow_attributes_without_reason` macht jede Lint-Ausnahme im Diff sichtbar."
+    }
+  ]
+}

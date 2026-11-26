@@ -1,0 +1,83 @@
+/* Colors and font borrowed from the betterCode() Rust event page. */
+:root {
+  --bc-teal: #3199b0;
+  --bc-peach: #fac188;
+  --bc-cream: #fef3e7;
+  --bc-brown: #55392e;
+  --slidev-theme-primary: var(--bc-teal);
+}
+
+.slidev-layout {
+  color: #2b2b2b;
+
+  h1 {
+    color: var(--bc-brown);
+    font-weight: 700;
+    font-size: 2.1rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 4px solid var(--bc-peach);
+    display: inline-block;
+    padding-bottom: 0.2rem;
+  }
+
+  h2, h3 { color: var(--bc-teal); }
+
+  a { color: var(--bc-teal); border-bottom-color: var(--bc-teal); }
+
+  strong { color: var(--bc-brown); }
+
+  .note {
+    background: var(--bc-cream);
+    border-left: 4px solid var(--bc-peach);
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    border-radius: 2px;
+  }
+
+  .links { font-size: 0.75rem; opacity: 0.85; }
+  .links a { margin-right: 1rem; }
+  .small { font-size: 0.8rem; }
+}
+
+/* Cover, section and demo slides: brown background with peach accent */
+.slidev-layout.cover,
+.slidev-layout.section,
+.slidev-layout.demo,
+.slidev-layout.end {
+  background: var(--bc-brown);
+  color: var(--bc-cream);
+
+  h1 { color: var(--bc-cream); border-bottom-color: var(--bc-peach); }
+  h2, h3, strong { color: var(--bc-peach); }
+  a { color: var(--bc-peach); }
+  code { color: var(--bc-cream); background: rgba(255, 255, 255, 0.12); }
+}
+
+.slidev-layout.statement {
+  background: var(--bc-cream);
+  h1 { color: var(--bc-brown); border: none; font-size: 2.4rem; line-height: 1.3; }
+}
+
+/* The ladder: each rung more deterministic than the one below */
+.ladder { display: flex; flex-direction: column-reverse; gap: 0.35rem; }
+.ladder .rung {
+  display: grid;
+  grid-template-columns: 2.2rem 11rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border-left: 6px solid var(--bc-teal);
+  background: var(--bc-cream);
+  font-size: 0.9rem;
+}
+.ladder .rung b { color: var(--bc-brown); }
+.ladder .rung span.n {
+  font-weight: 700; color: white; background: var(--bc-teal);
+  border-radius: 50%; width: 1.6rem; height: 1.6rem;
+  display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+}
+
+.slidev-layout.section.demo { background: var(--bc-teal); }
+.slidev-layout.section.demo h2, .slidev-layout.section.demo strong { color: var(--bc-cream); }
+
+.slidev-layout .wrap pre { white-space: pre-wrap; word-break: break-all; }
