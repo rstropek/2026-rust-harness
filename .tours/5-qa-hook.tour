@@ -29,9 +29,9 @@
     },
     {
       "file": ".claude/hooks/qa-gate.sh",
-      "line": 7,
+      "line": 20,
       "title": "Exit-Code 2 = weiterarbeiten",
-      "description": "Zuerst `cargo fmt --all`: Was ein Werkzeug deterministisch reparieren kann, repariert das Werkzeug, dafür braucht es keine Agenten-Runde. CI prüft weiterhin mit `--check`.\n\nBei jedem Rundenende `just check`, auch wenn der Agent zwischendurch committet hat. Bei Rot: stderr geht als Begründung an den Agenten zurück, er muss weitermachen.\n\nEndlosschleifen: Claude Code bricht nach acht Blocks in Folge **ohne Tool-Aufruf** ab. Ein Agent, der fleißig repariert, wird also nicht gestoppt. Für Fälle, die er nicht beheben kann (z. B. fehlendes `cargo-deny`), gibt es `stop_hook_active` im Input."
+      "description": "Zuerst `cargo fmt --all`: Was ein Werkzeug deterministisch reparieren kann, repariert das Werkzeug, dafür braucht es keine Agenten-Runde. CI prüft weiterhin mit `--check`.\n\nDanach `just check`, außer der Stand ist seit dem letzten grünen Lauf unverändert (der Agent hat nur eine Frage beantwortet). Verglichen wird ein Tree-Hash aller Dateien, ein Commit zwischendurch versteckt also nichts. Bei Rot: stderr geht als Begründung an den Agenten zurück, er muss weitermachen. Er sieht den Anfang der Ausgabe, weil der erste Fehler meist die Ursache ist.\n\nFehlt ein Werkzeug (z. B. `cargo-deny`), kann der Agent das nicht beheben. Der Hook blockiert dann nicht, sondern meldet es mit Exit-Code 1 dem Menschen.\n\nEndlosschleifen: Claude Code bricht nach acht Blocks in Folge **ohne Tool-Aufruf** ab. Ein Agent, der fleißig repariert, wird also nicht gestoppt."
     },
     {
       "title": "Live-Demo: Agent mit knappem Prompt",

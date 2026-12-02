@@ -686,7 +686,7 @@ cargo fmt --all # tools fix what tools can fix
 
 if ! output=$(just check 2>&1); then
   echo "QA failed. Fix the problems below …" >&2
-  echo "$output" | tail -n 40 >&2
+  echo "$output" | head -n 50 >&2
   exit 2 # block stopping; stderr goes to the agent
 fi
 ```
@@ -699,7 +699,8 @@ fi
 - Läuft jedes Mal, wenn der Agent seine Runde beenden will
 - Formatieren erledigt das Werkzeug, nicht der Agent; CI prüft mit `--check`
 - Exit-Code `2`: das Beenden wird **blockiert**, der Agent bekommt die Fehlermeldungen
-- Endlosschleifen: Abbruch erst nach acht Blocks **ohne Tool-Aufruf**; für Unlösbares gibt es `stop_hook_active`
+- Fehlt ein Werkzeug, ist das Harness kaputt, nicht der Code: Exit-Code `1`, Meldung an den Menschen, kein Block
+- Endlosschleifen: Abbruch erst nach acht Blocks **ohne Tool-Aufruf**
 
 </v-clicks>
 

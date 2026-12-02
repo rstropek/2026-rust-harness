@@ -101,7 +101,7 @@ The toolchain is pinned from the start so that everyone sees the same Clippy fin
 bash doctor.sh
 ```
 
-One line per tool and port, `ok` or `MISSING`, exit code 1 if anything is missing. Fix problems now. A missing `cargo-deny` would otherwise surface in step 3, and in step 6 it would make the Stop hook block forever.
+One line per tool and port, `ok` or `MISSING`, exit code 1 if anything is missing. Fix problems now. A missing `cargo-deny` would otherwise surface in step 3, and in step 6 the Stop hook would report that it did not run and let the agent stop unchecked.
 
 **What is wrong, and which step fixes it**
 
