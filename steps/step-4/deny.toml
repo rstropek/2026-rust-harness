@@ -1,0 +1,7 @@
+# Architecture rule: only the `api` crate may use the web framework directly.
+# Run with `cargo deny check bans`. All options:
+# https://embarkstudios.github.io/cargo-deny/checks/bans/cfg.html
+[bans]
+deny = [
+  { crate = "axum", wrappers = ["api"], reason = "HTTP belongs in the api layer; domain and cli stay framework-free" },
+]

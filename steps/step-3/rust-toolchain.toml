@@ -1,0 +1,5 @@
+# Same compiler and Clippy for humans, agents and CI.
+# Options: https://rust-lang.github.io/rustup/overrides.html#the-toolchain-file
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]

@@ -1,0 +1,19 @@
+[package]
+name = "cli"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "divide"
+path = "src/main.rs"
+
+# Talks to the API via HTTP, shares only the contracts – no dependency on `api` or axum.
+[dependencies]
+clap.workspace = true
+contracts.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

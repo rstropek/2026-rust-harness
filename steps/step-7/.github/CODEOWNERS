@@ -1,0 +1,15 @@
+# Changes to the harness itself require a human review.
+# Enforced by a branch ruleset with "Require review from Code Owners".
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+/clippy.toml          @rstropek
+/deny.toml            @rstropek
+/justfile             @rstropek
+/rust-toolchain.toml  @rstropek
+# No leading slash: matches every manifest, including crates/*/Cargo.toml
+Cargo.toml            @rstropek
+/Cargo.lock           @rstropek
+# Tests are guardrails too (integration tests; inline #[cfg(test)] modules are not path-separable)
+/crates/*/tests/      @rstropek
+/AGENTS.md            @rstropek
+/.claude/             @rstropek
+/.github/             @rstropek

@@ -1,0 +1,17 @@
+# Proof that QA ran before anything ships. Uses the same recipe as humans and agents.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # rustup picks up rust-toolchain.toml automatically
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-deny
+      - run: just ci

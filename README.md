@@ -14,5 +14,7 @@ Deliberately minimal: each concept shows one setting and links to the full docum
 | `.github/` | CI workflow and CODEOWNERS |
 | `.tours/` | CodeTours for the talk (German) |
 | `slides/` | Slidev deck (German): `cd slides && npm install && npm run dev` |
+| `storyboard.md` | Workshop storyboard: from a poor start to this state in seven steps |
+| `steps/` | One self-contained project per storyboard step, see `steps/README.md` |
 
 Prerequisites: Rust via rustup (the toolchain is pinned in `rust-toolchain.toml`), [just](https://just.systems), [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), curl.
